@@ -1,15 +1,13 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
+import { useRef } from 'react'
 import Link from 'next/link'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
-import { gsap } from 'gsap'
 import { ArrowDown, Sparkles, CalendarCheck } from 'lucide-react'
 import { GoldParticles } from './gold-particles'
 
 export function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null)
-  const textRef = useRef<HTMLDivElement>(null)
   const prefersReducedMotion = useReducedMotion()
 
   const { scrollYProgress } = useScroll({
@@ -20,32 +18,24 @@ export function HeroSection() {
   const y = useTransform(scrollYProgress, [0, 1], ['0%', prefersReducedMotion ? '0%' : '45%'])
   const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0])
 
-  useEffect(() => {
-    if (prefersReducedMotion || !textRef.current) return
-    const chars = textRef.current.querySelectorAll('.char')
-    gsap.fromTo(
-      chars,
-      { opacity: 0, y: 80 },
-      {
-        opacity: 1,
-        y: 0,
-        stagger: 0.025,
-        duration: 0.9,
-        ease: 'power4.out',
-        delay: 0.4,
-      }
-    )
-  }, [prefersReducedMotion])
+  // Entrada letra por letra con una animacion CSS (antes GSAP): corre desde el
+  // primer frame sin esperar a que hidrate React y evita cargar GSAP en la home.
+  // `offset` es la posicion de la primera letra en todo el titulo, para que el
+  // escalonado de 25 ms continue entre palabras y lineas.
+  const charIn = (index: number) =>
+    prefersReducedMotion
+      ? undefined
+      : `hero-char-in 0.9s cubic-bezier(0.23, 1, 0.32, 1) ${0.4 + index * 0.025}s both`
 
-  const splitText = (text: string) => {
+  const splitText = (text: string, offset: number) => {
     return text.split('').map((char, index) => (
-      <span key={index} className="char inline-block">
+      <span key={index} className="char inline-block" style={{ animation: charIn(offset + index) }}>
         {char === ' ' ? '\u00A0' : char}
       </span>
     ))
   }
 
-  const splitTextGold = (text: string) => {
+  const splitTextGold = (text: string, offset: number) => {
     return text.split('').map((char, index) => (
       <span
         key={index}
@@ -57,7 +47,9 @@ export function HeroSection() {
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text',
           filter: 'drop-shadow(0 0 10px rgba(212,175,55,0.7))',
-          animation: prefersReducedMotion ? 'none' : 'vip-shine 5s linear infinite, gold-text-glow 1.8s ease-in-out infinite',
+          animation: prefersReducedMotion
+            ? 'none'
+            : `${charIn(offset + index)}, vip-shine 5s linear infinite, gold-text-glow 1.8s ease-in-out infinite`,
         }}
       >
         {char === ' ' ? '\u00A0' : char}
@@ -81,11 +73,11 @@ export function HeroSection() {
           style={{ backgroundImage: "url('/vedetos/todos.webp')" }}
         />
 
-        {/* Video en todos los dispositivos. El navegador elige el primer
-            <source> cuyo media coincide: en moviles baja la version movil
-            en lugar de los 5,6 MB de la de escritorio. */}
+        {/* Video solo en escritorio: en moviles queda la imagen de fondo de
+            arriba. El media del <source> evita la descarga en movil (un
+            video oculto solo con `hidden` se seguiria descargando). */}
         <video
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 hidden h-full w-full object-cover md:block"
           autoPlay
           muted
           loop
@@ -93,8 +85,7 @@ export function HeroSection() {
           preload="metadata"
           poster="/vedetos/todos.webp"
         >
-          <source media="(max-width: 767px)" src="/magicmike-mobile.mp4" type="video/mp4" />
-          <source src="/magicmike-desktop.mp4" type="video/mp4" />
+          <source media="(min-width: 768px)" src="/magicmike-desktop.mp4" type="video/mp4" />
         </video>
 
         {/* Subtle top fade for navbar readability */}
@@ -127,7 +118,7 @@ export function HeroSection() {
         </motion.div>
 
         {/* Main Title */}
-        <div ref={textRef} className="overflow-hidden mb-2">
+        <div className="overflow-hidden mb-2">
           {/* Un solo h1 con dos lineas. El espacio entre ambos <span> evita que
               el texto indexado quede como "Shows queNadie Olvida". */}
           <h1 className="text-[clamp(3rem,12vw,6rem)] font-serif font-bold leading-[0.95] tracking-tight">
@@ -135,13 +126,13 @@ export function HeroSection() {
               className="block text-[#F5F5F5]"
               style={{ opacity: prefersReducedMotion ? 1 : undefined }}
             >
-              {splitTextGold('Shows')}{splitText(' que')}
+              {splitTextGold('Shows', 0)}{splitText(' que', 5)}
             </span>{' '}
             <span
               className="block text-white"
               style={{ opacity: prefersReducedMotion ? 1 : undefined }}
             >
-              {splitTextGold('Nadie')}{splitText(' Olvida')}
+              {splitTextGold('Nadie', 9)}{splitText(' Olvida', 14)}
             </span>
           </h1>
         </div>

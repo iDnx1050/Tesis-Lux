@@ -47,11 +47,12 @@ export function proxy(request: NextRequest) {
   return response
 }
 
-// robots.txt y sitemap.xml se excluyen del middleware: son archivos estaticos
-// generados en build y no necesitan el CSP con nonce. Dejarlos pasar por aqui
-// los volveria dinamicos (un nonce distinto por request) sin ningun beneficio.
+// Los archivos estaticos se excluyen del middleware: no son HTML, no necesitan
+// el CSP con nonce y pasarlos por aqui solo suma latencia a cada descarga (los
+// videos del hero, robots.txt, llms.txt, sitemap.xml, iconos, fuentes, imagenes).
+// Dejar robots/sitemap/llms aqui ademas los volveria dinamicos sin beneficio.
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|robots\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|mp4|webm|txt|woff2?|webmanifest)$).*)',
   ],
 }

@@ -39,7 +39,7 @@ Lo que queda por debajo es **contenido** (55): reseñas de demostración visible
 
 | v1 | Hallazgo | Evidencia v2 |
 |---|---|---|
-| O1 (Crítica) | Títulos y descripciones duplicados en 13/21 páginas | 0 duplicados en 20 páginas; cada perfil con título propio ("Benjamin — Show privado en Santiago \| Luxx Producciones") |
+| O1 (Crítica) | Títulos y descripciones duplicados en 13/21 páginas | 0 duplicados en 20 páginas; cada perfil con título propio ("Benjamin — Show privado en Santiago"; *corrección v3:* sin el sufijo de marca, ver N6 en v3) |
 | T1 (Alta) | Sin URL canónica | Canónica correcta en las 20 páginas indexables |
 | O2 (Alta) | Open Graph fijo (`og:url` = home) y sin `og:image` | `og:url` propio en cada página; imagen 1200×630 general + una por artista (`public/og/`) |
 | O3 (Alta) | Dos `<h1>` en la home | Un solo `<h1>`: "Shows que Nadie Olvida" |

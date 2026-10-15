@@ -1,0 +1,113 @@
+{
+ "mobile https://vedetoslux.cl/": {
+  "ttfb": 835,
+  "fcp": 1844,
+  "lcp": 2496,
+  "lcpEl": "P Este sitio contiene contenido exclusivo para adultos. Al continuar declaras bajo tu respon",
+  "cls": 0,
+  "requests": 37,
+  "kb_total": 4833,
+  "kb_js": 274,
+  "kb_img": 548,
+  "video": [
+   [
+    "https://vedetoslux.cl/magicmike-mobile.mp4",
+    3882338
+   ]
+  ]
+ },
+ "mobile https://vedetoslux.cl/vedetos": {
+  "ttfb": 481,
+  "fcp": 2476,
+  "lcp": 4244,
+  "lcpEl": "IMG https://vedetoslux.cl/_next/image?url=%2Fvedetos%2FBenjamin%2FBenjamin0.webp&w=1080&q=75",
+  "cls": 0,
+  "requests": 35,
+  "kb_total": 836,
+  "kb_js": 194,
+  "kb_img": 477,
+  "video": []
+ },
+ "mobile https://vedetoslux.cl/vedetos/benjamin": {
+  "ttfb": 979,
+  "fcp": 1368,
+  "lcp": 1452,
+  "lcpEl": "IMG https://vedetoslux.cl/_next/image?url=%2Fvedetos%2FBenjamin%2FBenjamin0.webp&w=1200&q=75",
+  "cls": 0,
+  "requests": 33,
+  "kb_total": 648,
+  "kb_js": 207,
+  "kb_img": 276,
+  "video": []
+ },
+ "mobile https://vedetoslux.cl/galeria": {
+  "ttfb": 496,
+  "fcp": 2524,
+  "lcp": 3260,
+  "lcpEl": "IMG https://vedetoslux.cl/_next/image?url=%2FGaleria%2FIMG_9099.PNG&w=1080&q=75",
+  "cls": 0,
+  "requests": 27,
+  "kb_total": 634,
+  "kb_js": 234,
+  "kb_img": 240,
+  "video": []
+ },
+ "desktop https://vedetoslux.cl/": {
+  "ttfb": 3013,
+  "fcp": 3440,
+  "lcp": 3440,
+  "lcpEl": "SPAN w",
+  "cls": 0,
+  "requests": 48,
+  "kb_total": 6241,
+  "kb_js": 274,
+  "kb_img": 132,
+  "video": [
+   [
+    "https://vedetoslux.cl/magicmike-desktop.mp4",
+    5741631
+   ]
+  ]
+ },
+ "desktop https://vedetoslux.cl/vedetos": {
+  "ttfb": 1188,
+  "fcp": 2364,
+  "lcp": 2580,
+  "lcpEl": "H1 Artistas Luxx",
+  "cls": 0,
+  "requests": 59,
+  "kb_total": 592,
+  "kb_js": 194,
+  "kb_img": 217,
+  "video": []
+ },
+ "desktop https://vedetoslux.cl/vedetos/benjamin": {
+  "ttfb": 770,
+  "fcp": 1156,
+  "lcp": 1304,
+  "lcpEl": null,
+  "cls": 0,
+  "requests": 45,
+  "kb_total": 6120,
+  "kb_js": 207,
+  "kb_img": 132,
+  "video": [
+   [
+    "https://vedetoslux.cl/magicmike-desktop.mp4",
+    5741631
+   ]
+  ]
+ },
+ "desktop https://vedetoslux.cl/galeria": {
+  "ttfb": 876,
+  "fcp": 1384,
+  "lcp": 1684,
+  "lcpEl": "IMG https://vedetoslux.cl/_next/image?url=%2FGaleria%2F0b6b176f-3659-4521-8127-4a0260d8a4e6.we",
+  "cls": 0.082,
+  "requests": 36,
+  "kb_total": 558,
+  "kb_js": 234,
+  "kb_img": 158,
+  "video": []
+ }
+}

@@ -1,10 +1,8 @@
 'use client'
 
-import { useRef, useEffect } from 'react'
+import { useRef } from 'react'
 import Link from 'next/link'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay } from 'swiper/modules'
 import { ArrowRight, ChevronRight } from 'lucide-react'
@@ -16,38 +14,8 @@ import 'swiper/css'
 
 export function FeaturedVedetos() {
   const sectionRef = useRef<HTMLElement>(null)
-  const titleRef = useRef<HTMLHeadingElement>(null)
   const isInView = useInView(sectionRef, { once: true, margin: '-80px' })
   const prefersReducedMotion = useReducedMotion()
-
-  useEffect(() => {
-    if (prefersReducedMotion) return
-    gsap.registerPlugin(ScrollTrigger)
-
-    // gsap.context limpia solo las animaciones de este componente; matar todos
-    // los ScrollTrigger rompía los de otras secciones (p. ej. la galería).
-    const ctx = gsap.context(() => {
-      if (!titleRef.current) return
-      gsap.fromTo(
-        titleRef.current,
-        { opacity: 0, y: 40 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.9,
-          ease: 'power4.out',
-          scrollTrigger: {
-            trigger: titleRef.current,
-            start: 'top 82%',
-            end: 'top 55%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      )
-    })
-
-    return () => ctx.revert()
-  }, [prefersReducedMotion])
 
   return (
     <section
@@ -76,8 +44,14 @@ export function FeaturedVedetos() {
             <div className="h-px w-8 bg-gradient-to-l from-transparent to-[#D4AF37]/60" />
           </motion.div>
 
-          <h2
-            ref={titleRef}
+          {/* Entra al llegar al 82 % inferior de la pantalla y se revierte al
+              volver a subir (antes GSAP + ScrollTrigger; asi la home ya no
+              carga GSAP). */}
+          <motion.h2
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ margin: '0px 0px -18% 0px' }}
+            transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
             className="gold-text-glow text-[clamp(2rem,8vw,4rem)] font-serif font-bold leading-tight"
             style={{
               background: 'linear-gradient(135deg, #ffe599 0%, #D4AF37 30%, #FFD700 55%, #B8962E 75%, #e8c84a 100%)',
@@ -90,7 +64,7 @@ export function FeaturedVedetos() {
             }}
           >
             Artistas Destacados
-          </h2>
+          </motion.h2>
           <span className="title-vip-line" aria-hidden="true" />
 
           <motion.p

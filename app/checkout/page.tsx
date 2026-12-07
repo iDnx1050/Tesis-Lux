@@ -13,9 +13,10 @@ import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 import { vedetos } from '@/lib/mock-data'
 import { locationPricing } from '@/lib/regions'
+import { CHILE_REGIONS } from '@/lib/chile-locations'
 import type { AvailabilitySlot } from '@/lib/types'
 
-const EXTRA_PER_ARTIST = 60000
+const EXTRA_PER_ARTIST = 80000
 const clp = (n: number) => `$${n.toLocaleString('es-CL')}`
 
 // Únicos destinos válidos del formulario de pago (los mismos que permite el
@@ -72,8 +73,11 @@ function CheckoutContent() {
 
   const slug = params.get('slug') ?? ''
   const tierId = params.get('tier') ?? ''
-  const regionId = params.get('region') ?? 'metropolitana'
-  const communeName = params.get('commune') ?? 'Santiago'
+  const defaultRegionId = params.get('region') ?? 'metropolitana'
+  const defaultCommune = params.get('commune') ?? 'Santiago'
+
+  const [regionId, setRegionId] = useState(defaultRegionId)
+  const [communeName, setCommune] = useState(defaultCommune)
   // Sin repetidos ni el artista principal: el mismo criterio que aplica el
   // servidor al calcular el monto (lib/pricing.ts).
   const extraSlugs = [...new Set(
@@ -396,15 +400,12 @@ function CheckoutContent() {
                   value={form.numero}
                   onChange={set('numero')}
                 />
-                <div className="flex flex-col justify-end">
-                  <span className="mb-1.5 block font-sans text-[11px] tracking-wide text-white/40">Comuna</span>
-                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-                    <MapPin className="h-4 w-4 flex-shrink-0 text-[#D4AF37]/70" />
-                    <span className="truncate font-sans text-sm text-white/80">
-                      {pricing.commune?.name ?? communeName}, {pricing.region.name}
-                    </span>
-                  </div>
-                </div>
+                <LocationSelect
+                  regionId={regionId}
+                  commune={communeName}
+                  onRegionChange={(r) => { setRegionId(r); setCommune('') }}
+                  onCommuneChange={setCommune}
+                />
               </div>
             </Card>
 
@@ -780,6 +781,60 @@ function Field({
         />
       </div>
       {error && <p className="mt-1 font-sans text-[10px] text-red-400/80">{error}</p>}
+    </div>
+  )
+}
+
+function LocationSelect({
+  regionId, commune, onRegionChange, onCommuneChange,
+}: {
+  regionId: string
+  commune: string
+  onRegionChange: (r: string) => void
+  onCommuneChange: (c: string) => void
+}) {
+  const region = CHILE_REGIONS.find(r => r.id === regionId)
+  const communes = region?.communes ?? []
+  const chevron = (
+    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/35">
+      <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+        <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+      </svg>
+    </div>
+  )
+  const selectCls = 'w-full appearance-none rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 font-sans text-sm text-white focus:outline-none focus:border-[#D4AF37]/50 transition-colors cursor-pointer'
+
+  return (
+    <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label className="mb-1.5 block font-sans text-[11px] tracking-wide text-white/40">Región del evento</label>
+        <div className="relative">
+          <select value={regionId} onChange={e => onRegionChange(e.target.value)} className={selectCls}>
+            <option value="" disabled>Selecciona región</option>
+            {CHILE_REGIONS.map(r => (
+              <option key={r.id} value={r.id}>{r.name}</option>
+            ))}
+          </select>
+          {chevron}
+        </div>
+      </div>
+      <div>
+        <label className="mb-1.5 block font-sans text-[11px] tracking-wide text-white/40">Comuna del evento</label>
+        <div className="relative">
+          <select
+            value={commune}
+            onChange={e => onCommuneChange(e.target.value)}
+            disabled={!regionId}
+            className={`${selectCls} disabled:opacity-40 disabled:cursor-not-allowed`}
+          >
+            <option value="" disabled>{regionId ? 'Selecciona comuna' : 'Primero elige región'}</option>
+            {communes.map(c => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+          {chevron}
+        </div>
+      </div>
     </div>
   )
 }

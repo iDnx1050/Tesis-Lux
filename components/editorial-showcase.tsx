@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Pagination } from 'swiper/modules'
 import { GoldParticles } from '@/components/gold-particles'
-import { GlassWater, Cake, Building2, Flower2, UtensilsCrossed, Car } from 'lucide-react'
+import { GlassWater, Cake, Building2, Car } from 'lucide-react'
 
 import 'swiper/css'
 import 'swiper/css/pagination'
@@ -51,26 +51,6 @@ const OCCASIONS = [
     href: '/extras',
     cta: 'VER MÁS',
     photo: '/Limu Lux.jpeg',
-  },
-  {
-    icon: Flower2,
-    category: 'Ambientación',
-    title: 'Decoración',
-    description: 'Arcos de globos, paneles shimmer y ambientación completa. Transformamos tu espacio en algo que no se olvida.',
-    features: ['Arcos y shimmer', 'Letrero LED incluido', 'Montaje y desmontaje'],
-    href: '/extras',
-    cta: 'VER MÁS',
-    photo: '/Deco Lux.jpeg',
-  },
-  {
-    icon: UtensilsCrossed,
-    category: 'Gastronomía',
-    title: 'Coctelería',
-    description: 'Tablas de charcutería, brochetas, cupcakes y limonadas artesanales. La experiencia gastronómica perfecta para tu evento.',
-    features: ['Tabla de charcutería', 'Mini cupcakes', 'Limonada artesanal'],
-    href: '/extras',
-    cta: 'VER MÁS',
-    photo: '/Cocteleria lux.jpeg',
   },
 ]
 

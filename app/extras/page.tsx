@@ -4,13 +4,11 @@ import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
 import { LimusinasSelector } from '@/components/limusinas-selector'
-import { DecoracionSelector } from '@/components/decoracion-selector'
-import { CocteleriaSelector } from '@/components/cocteleria-selector'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Extras para tu Evento',
   description:
-    'Complementa tu show privado con limusina, decoración temática y coctelería. Servicios adicionales de Luxx Producciones para eventos en Santiago.',
+    'Complementa tu show privado con limusina. Servicios adicionales de Luxx Producciones para eventos en Santiago.',
   path: '/extras',
 })
 
@@ -21,20 +19,6 @@ const EXTRAS = [
     title: 'Limusina',
     description:
       'Llega en grande. Servicio de limusina para que tú y tus amigas vivan la experiencia VIP desde el primer momento, antes de que empiece el show. El lujo empieza en el camino.',
-  },
-  {
-    id: 'decoracion',
-    tag: 'Ambientación',
-    title: 'Decoración de Eventos',
-    description:
-      'Transformamos tu espacio en algo inolvidable. Desde arcos de globos hasta paneles shimmer, cada detalle está pensado para elevar el ambiente de tu celebración. Disponible para despedidas de soltera, cumpleaños y eventos corporativos.',
-  },
-  {
-    id: 'cocteleria',
-    tag: 'Gastronomía',
-    title: 'Coctelería',
-    description:
-      'Completa tu show con una experiencia gastronómica de calidad. Tablas de charcutería, brochetas, mini cupcakes y limonadas artesanales — presentados con elegancia para que tú y tus amigas disfruten sin preocuparse de nada.',
   },
 ]
 
@@ -102,8 +86,6 @@ export default function ExtrasPage() {
             </div>
 
             {item.id === 'limusina' && <LimusinasSelector />}
-            {item.id === 'decoracion' && <DecoracionSelector />}
-            {item.id === 'cocteleria' && <CocteleriaSelector />}
           </div>
         ))}
       </section>

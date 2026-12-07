@@ -40,20 +40,6 @@ const LIMOS = [
 
 const REGIONES = [
   { name: 'Valparaíso', price: 180_000, note: '+ recargo traslado' },
-  { name: "O'Higgins", price: 180_000, note: '+ recargo traslado' },
-  { name: 'Coquimbo', price: 240_000, note: 'incluye bus' },
-  { name: 'Maule', price: 240_000, note: 'incluye bus' },
-  { name: 'Ñuble', price: 240_000, note: 'incluye bus' },
-  { name: 'Biobío', price: 240_000, note: 'incluye bus' },
-  { name: 'La Araucanía', price: 230_000, note: '+ pasajes avión' },
-  { name: 'Los Ríos', price: 230_000, note: '+ pasajes avión' },
-  { name: 'Los Lagos', price: 230_000, note: '+ pasajes avión' },
-  { name: 'Antofagasta', price: 220_000, note: '+ pasajes avión' },
-  { name: 'Atacama', price: 220_000, note: '+ pasajes avión' },
-  { name: 'Tarapacá', price: 220_000, note: '+ pasajes avión' },
-  { name: 'Arica y Parinacota', price: 220_000, note: '+ pasajes avión' },
-  { name: 'Aysén', price: 230_000, note: '+ pasajes avión' },
-  { name: 'Magallanes y Antártica', price: 230_000, note: '+ pasajes avión' },
 ]
 
 const COMUNAS_RM = [
@@ -65,7 +51,7 @@ const COMUNAS_RM = [
   'Peñaflor', 'Peñalolén', 'Pirque', 'Providencia', 'Pudahuel', 'Quilicura',
   'Quinta Normal', 'Recoleta', 'Renca', 'San Bernardo', 'San Joaquín',
   'San José de Maipo', 'San Miguel', 'San Pedro', 'San Ramón', 'Santiago',
-  'Talagante', 'Tiltil', 'Vitacura',
+  'Talagante', 'Tiltil', 'Valle Grande', 'Vitacura',
 ]
 
 const SURCHARGES: Record<string, number> = {
@@ -94,8 +80,6 @@ interface QS {
   commune: string
   q: string
   limo: string | null
-  deco: boolean
-  coct: boolean
   promo: string
   promoOk: boolean
   promoMsg: string
@@ -104,7 +88,7 @@ interface QS {
 const INIT: QS = {
   n: 10, show: 'clasico', v: 1, rm: true,
   region: REGIONES[0].name, commune: 'Santiago',
-  q: '', limo: null, deco: false, coct: false,
+  q: '', limo: null,
   promo: '', promoOk: false, promoMsg: '',
 }
 
@@ -151,8 +135,6 @@ function buildWaText(s: QS): string {
     `• Amigas: ${s.n}`,
   ]
   if (q.limo) lines.push(`• Limusina: ${q.limo.name}`)
-  if (s.deco) lines.push('• Me interesa cotizar decoración')
-  if (s.coct) lines.push('• Me interesa cotizar coctelería')
   if (s.promoOk) lines.push(`• Código ${PROMO.code}: -${clp(q.discount)}`)
   lines.push(`• Total estimado: ${clp(q.total)} (${clp(q.perPerson)} c/u)`)
   lines.push('¿Me pueden orientar con la fecha y el pago?')
@@ -270,8 +252,6 @@ function Ticket({ s, q, onWa, onShare }: { s: QS; q: Quote; onWa: () => void; on
           <TicketRow label={`Código ${PROMO.code}`} value={`-${clp(q.discount)}`} gold />
         )}
         {q.limo && <TicketRow label={q.limo.name} value={clp(q.limoTotal)} />}
-        {s.deco && <TicketRow label="Decoración" value="Por cotizar" muted />}
-        {s.coct && <TicketRow label="Coctelería" value="Por cotizar" muted />}
       </div>
 
       {/* Total + CTA */}
@@ -526,7 +506,7 @@ function StepLugar({ s, set }: { s: QS; set: (p: Partial<QS>) => void }) {
                 : 'border border-white/10 text-white/40 hover:border-white/20 hover:text-white/60'
             }`}
           >
-            {isRm ? 'Región Metropolitana' : 'Otra región'}
+            {isRm ? 'Región Metropolitana' : 'Valparaíso'}
           </button>
         ))}
       </div>
@@ -608,46 +588,6 @@ function StepExtras({ s, set }: { s: QS; set: (p: Partial<QS>) => void }) {
             </button>
           ))}
         </div>
-      </div>
-
-      {/* Deco + Coct */}
-      <div className="grid grid-cols-2 gap-3 mb-5">
-        <button
-          type="button"
-          onClick={() => set({ deco: !s.deco })}
-          className={`text-left p-4 rounded-2xl border transition-all duration-200 ${
-            s.deco
-              ? 'border-[#D4AF37] bg-[#D4AF37]/[0.08]'
-              : 'border-white/10 bg-white/[0.02] hover:border-[#D4AF37]/30'
-          }`}
-        >
-          <span className="text-2xl">🎀</span>
-          <p className="font-sans text-sm font-semibold text-white mt-2">Decoración</p>
-          <p className="font-sans text-[11px] text-white/35 mt-0.5">Arcos, shimmer, globos</p>
-          {s.deco && (
-            <span className="inline-flex items-center gap-1 mt-2 font-sans text-[10px] text-[#D4AF37]">
-              <Check className="h-3 w-3" /> Incluida
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => set({ coct: !s.coct })}
-          className={`text-left p-4 rounded-2xl border transition-all duration-200 ${
-            s.coct
-              ? 'border-[#D4AF37] bg-[#D4AF37]/[0.08]'
-              : 'border-white/10 bg-white/[0.02] hover:border-[#D4AF37]/30'
-          }`}
-        >
-          <span className="text-2xl">🍾</span>
-          <p className="font-sans text-sm font-semibold text-white mt-2">Coctelería</p>
-          <p className="font-sans text-[11px] text-white/35 mt-0.5">Tabla, brochetas, limonada</p>
-          {s.coct && (
-            <span className="inline-flex items-center gap-1 mt-2 font-sans text-[10px] text-[#D4AF37]">
-              <Check className="h-3 w-3" /> Incluida
-            </span>
-          )}
-        </button>
       </div>
 
       {/* Promo */}

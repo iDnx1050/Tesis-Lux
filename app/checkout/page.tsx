@@ -15,6 +15,7 @@ import { vedetos } from '@/lib/mock-data'
 import { locationPricing } from '@/lib/regions'
 import { CHILE_REGIONS } from '@/lib/chile-locations'
 import type { AvailabilitySlot } from '@/lib/types'
+import { MOCK_PAYMENT_KEY, paymentMode, type MockPayment } from '@/lib/payment-mode'
 
 const EXTRA_PER_ARTIST = 80000
 const clp = (n: number) => `$${n.toLocaleString('es-CL')}`
@@ -239,6 +240,26 @@ function CheckoutContent() {
   const discount = appliedCoupon ? serverDiscount : 0
   const grandTotal = subtotal - discount
 
+  // Al volver con "atrás" desde el formulario de pago, el navegador puede
+  // restaurar esta página desde la caché (bfcache) con `paying` todavía en
+  // true y el botón deshabilitado. Se reinicia al mostrarse de nuevo.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setPaying(false)
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
+
+  // Query para volver al checkout con la región y comuna que se eligieron en
+  // la página (viven en estado, no en la URL original).
+  const returnQuery = () => {
+    const q = new URLSearchParams(params.toString())
+    q.set('region', regionId)
+    q.set('commune', communeName)
+    return q.toString()
+  }
+
   /* ── Inicio del pago con Webpay ── */
   // El servidor recalcula el monto, revalida el horario y crea la transacción;
   // aquí solo se envía la selección y se redirige al formulario de Transbank.
@@ -246,6 +267,27 @@ function CheckoutContent() {
     if (!readyToPay || paying || !vedeto || !tier) return
     setPaying(true)
     setPayError(null)
+
+    // Modo maqueta (tesis): no se llama al servidor ni a Transbank. Se guarda
+    // solo el resumen que se muestra y se navega a la pasarela simulada.
+    if (paymentMode() === 'mock') {
+      const mock: MockPayment = {
+        amount: grandTotal,
+        buyOrder: `DEMO-${Date.now().toString(36).toUpperCase()}`,
+        description: `${tier.name} con ${vedeto.name} — ${selectedDate} a las ${selectedTime} hrs, ${communeName}`,
+        returnTo: `/checkout?${returnQuery()}`,
+      }
+      try {
+        sessionStorage.setItem(MOCK_PAYMENT_KEY, JSON.stringify(mock))
+      } catch {
+        setPayError('No pudimos abrir la simulación de pago en este navegador.')
+        setPaying(false)
+        return
+      }
+      window.location.assign('/pago-simulado')
+      return
+    }
+
     try {
       const res = await fetch('/api/checkout/pay', {
         method: 'POST',

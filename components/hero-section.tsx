@@ -1,14 +1,58 @@
 'use client'
 
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowDown, Sparkles, CalendarCheck } from 'lucide-react'
 import { GoldParticles } from './gold-particles'
 
+/**
+ * true cuando conviene empezar a descargar el video del hero: después del
+ * evento `load` y en un momento ocioso. Nunca con movimiento reducido ni con
+ * ahorro de datos activado (queda el poster).
+ */
+function useDeferredVideo(reducedMotion: boolean): boolean {
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    if (reducedMotion) return
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (conn?.saveData) return
+
+    let idleId: number | undefined
+    let timeoutId: ReturnType<typeof setTimeout> | undefined
+    const start = () => {
+      if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(() => setReady(true), { timeout: 2000 })
+      } else {
+        timeoutId = setTimeout(() => setReady(true), 300)
+      }
+    }
+
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+
+    return () => {
+      window.removeEventListener('load', start)
+      if (idleId !== undefined) window.cancelIdleCallback(idleId)
+      if (timeoutId !== undefined) clearTimeout(timeoutId)
+    }
+  }, [reducedMotion])
+
+  return ready
+}
+
 export function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null)
   const prefersReducedMotion = useReducedMotion()
+  const loadVideo = useDeferredVideo(prefersReducedMotion ?? false)
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  // Un <source> agregado después del montaje no se carga solo: hay que pedir
+  // al elemento que vuelva a elegir su recurso.
+  useEffect(() => {
+    if (loadVideo) videoRef.current?.load()
+  }, [loadVideo])
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -76,16 +120,23 @@ export function HeroSection() {
         {/* Video solo en escritorio: en moviles queda la imagen de fondo de
             arriba. El media del <source> evita la descarga en movil (un
             video oculto solo con `hidden` se seguiria descargando). */}
+        {/* El video (5,6 MB) se pide recién cuando la página terminó de
+            cargar y el navegador está ocioso: así no compite con el HTML, las
+            fuentes y las imágenes del primer pintado. Hasta entonces se ve
+            el poster. */}
         <video
+          ref={videoRef}
           className="absolute inset-0 hidden h-full w-full object-cover md:block"
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           poster="/vedetos/todos.webp"
         >
-          <source media="(min-width: 768px)" src="/magicmike-desktop.mp4" type="video/mp4" />
+          {loadVideo && (
+            <source media="(min-width: 768px)" src="/magicmike-desktop.mp4" type="video/mp4" />
+          )}
         </video>
 
         {/* Subtle top fade for navbar readability */}

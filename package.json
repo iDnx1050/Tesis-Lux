@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx --ignore-pattern .next",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm run build && npm audit --audit-level=high",
     "db:setup": "node --env-file-if-exists=.env.local scripts/db-setup.mjs"
   },
   "dependencies": {

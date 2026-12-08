@@ -53,9 +53,16 @@ export default function VedetosPage() {
       {/* Vedetos Grid */}
       <section className="pb-24">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {/* Flex en vez de grid: la última fila incompleta queda centrada en
+              lugar de dejar una tarjeta sola pegada a la izquierda. */}
+          <div className="flex flex-wrap justify-center gap-6">
             {vedetos.map((vedeto, index) => (
-              <VedetoCard key={vedeto.id} vedeto={vedeto} index={index} />
+              <div
+                key={vedeto.id}
+                className="w-full sm:w-[calc((100%-1.5rem)/2)] md:w-[calc((100%-3rem)/3)] xl:w-[calc((100%-4.5rem)/4)]"
+              >
+                <VedetoCard vedeto={vedeto} index={index} />
+              </div>
             ))}
           </div>
         </div>

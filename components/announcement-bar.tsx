@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 
-const HIDDEN_ON = ['/cookies', '/terminos', '/privacidad']
+const HIDDEN_ON = ['/cookies', '/terminos', '/privacidad', '/pago-simulado']
 
 export function AnnouncementBar() {
   const pathname = usePathname()
